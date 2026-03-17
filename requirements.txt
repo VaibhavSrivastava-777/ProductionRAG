@@ -1,0 +1,15 @@
+arxiv
+pypdf
+pdfplumber
+sentence-transformers
+chromadb
+rank-bm25
+ragas
+pydantic
+pydantic-settings
+streamlit
+pytest
+loguru
+openai>=1.0.0
+google-generativeai
+httpx

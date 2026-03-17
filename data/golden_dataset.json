@@ -1,0 +1,183 @@
+[
+  {
+    "id": "q001",
+    "question": "What are the most common failure modes when RAG systems are deployed in production?",
+    "reference_answer": "Recent RAG papers highlight several recurring failure modes: the retriever pulling off-topic or low-quality documents, the generator ignoring retrieved evidence, and systems silently hallucinating specific facts such as numbers or citations. Other issues include stale knowledge when the corpus is not refreshed, brittle prompt templates that do not generalize to new question types, and poor handling of out-of-domain queries where the correct behavior should be to say 'I don't know.'",
+    "relevant_paper_ids": ["2312.10997", "2401.15884"]
+  },
+  {
+    "id": "q002",
+    "question": "When does fine-tuning outperform RAG, and when does RAG become the better option as the corpus grows?",
+    "reference_answer": "Fine-tuning tends to outperform RAG when the domain is narrow, the task is stable, and the amount of reference material is small enough to encode directly into model weights. As the corpus grows larger and changes more frequently, RAG becomes preferable because it can retrieve a small, focused set of documents for each query without retraining the base model. Research suggests that beyond a few hundred or a few thousand domain documents, RAG delivers better scalability and easier updates compared with fully retraining or heavily fine-tuning a model.",
+    "relevant_paper_ids": ["2312.05934"]
+  },
+  {
+    "id": "q003",
+    "question": "Why do teams add hybrid retrieval on top of pure vector search for RAG?",
+    "reference_answer": "Hybrid retrieval combines dense vector search with traditional keyword methods like BM25 to get the best of both worlds. Pure vector search can miss exact entities, acronyms, or rare phrases, while BM25 is strong at exact and near-exact term matching. By fusing both rankings, hybrid retrieval improves recall on long-tail and noisy queries and makes the system more robust to user phrasing, which is especially important in production settings where query styles vary widely.",
+    "relevant_paper_ids": ["2305.19521"]
+  },
+  {
+    "id": "q004",
+    "question": "How do rerankers change the quality and latency tradeoff of a RAG system?",
+    "reference_answer": "Rerankers, such as cross-encoders, examine each candidate passage together with the query and produce a more accurate relevance score than first-stage retrieval alone. This usually increases answer quality, especially for nuanced questions, because the reranker can look at full sentences instead of just token-level statistics or embedding similarity. The tradeoff is additional latency and compute cost per query, so most systems use rerankers only on a small candidate set and tune how many passages they rerank based on their latency budget.",
+    "relevant_paper_ids": ["2010.02666", "1911.01616"]
+  },
+  {
+    "id": "q005",
+    "question": "What evaluation metrics should a PM look at to understand if a RAG system is healthy?",
+    "reference_answer": "A PM should look beyond simple accuracy and track metrics that reflect the full RAG pipeline. Faithfulness measures whether the answer is grounded in the retrieved context. Answer relevancy checks whether the response actually addresses the user question. Context precision captures how much of the retrieved context is truly relevant, while context recall reflects whether key supporting documents were retrieved at all. Together, these metrics help separate retrieval issues from generation issues and give a clearer picture of system health.",
+    "relevant_paper_ids": ["2309.15217"]
+  },
+  {
+    "id": "q006",
+    "question": "How do different chunking strategies impact retrieval quality in RAG?",
+    "reference_answer": "Chunking strategies strongly influence whether the retriever can find the right evidence without overwhelming the generator with noise. Section-based or semantic chunking tends to work better than fixed-size windows because it keeps related ideas together. Overly small chunks can fragment context and make it harder for the model to reason, while overly large chunks may dilute relevance scores and waste context window space. Many papers recommend overlapping windows or section-aware segmenting to balance recall and precision.",
+    "relevant_paper_ids": ["2307.03172", "2305.06983"]
+  },
+  {
+    "id": "q007",
+    "question": "What are the main tradeoffs between long-context LLMs and RAG for product teams?",
+    "reference_answer": "Long-context LLMs can ingest large documents directly, which simplifies architecture for small to medium corpora, but they become expensive and slow as context windows fill up. RAG, by contrast, only retrieves a small set of relevant passages per query, making it more scalable for large or frequently updated corpora. For product teams, long-context models are attractive for rapid prototyping, while RAG usually wins on cost, controllability, and the ability to integrate fresh, external data sources without retraining.",
+    "relevant_paper_ids": ["2402.04616"]
+  },
+  {
+    "id": "q008",
+    "question": "How can we reduce hallucinations in a RAG system intended for customer-facing use?",
+    "reference_answer": "To reduce hallucinations, research recommends investing in stronger retrieval, explicit grounding instructions, and answer shaping. This includes tightening retrieval to highly relevant chunks, clearly telling the model to only use the given context, and rewarding answers that say 'I do not know' when evidence is missing. Some work also explores post-hoc verification steps and contrastive training, but for a production team the most practical levers are retrieval quality, prompt design, and conservative answer styles.",
+    "relevant_paper_ids": ["2309.12288", "2305.14627"]
+  },
+  {
+    "id": "q009",
+    "question": "Why is it risky to rely only on offline benchmarks when shipping a RAG feature?",
+    "reference_answer": "Offline benchmarks are useful for comparing models and settings, but they often fail to capture real user behavior, query distributions, and edge cases. Many papers point out that RAG systems can look strong on curated test sets while failing on messy, real-world inputs. For product teams, this means offline scores should be paired with qualitative review, online experiments, and feedback loops so the system can be tuned and corrected after launch.",
+    "relevant_paper_ids": ["2310.10633"]
+  },
+  {
+    "id": "q010",
+    "question": "What kinds of queries benefit most from hybrid retrieval instead of pure dense retrieval?",
+    "reference_answer": "Hybrid retrieval tends to shine on queries that contain important exact strings such as product names, IDs, or rare jargon where keyword methods are strong. It also helps when users type very short or underspecified queries, where embeddings alone may not capture intent. Combining BM25 with dense retrieval improves coverage across both semantically similar paraphrases and literal matches, leading to more stable behavior over a wide range of user query styles.",
+    "relevant_paper_ids": ["1911.01616", "2208.03274"]
+  },
+  {
+    "id": "q011",
+    "question": "How should a PM think about the latency budget for RAG, especially when adding rerankers?",
+    "reference_answer": "The latency budget for RAG is split across three stages: retrieval, reranking, and generation. Adding a cross-encoder reranker improves ranking quality but can add tens to hundreds of milliseconds, depending on how many candidates are rescored. PMs should work with engineering to define acceptable end-to-end latency, then choose how many documents to retrieve and rerank so that quality gains justify the extra delay for the end user.",
+    "relevant_paper_ids": ["2010.02666"]
+  },
+  {
+    "id": "q012",
+    "question": "What signals indicate that your retriever is the bottleneck rather than the generator in a RAG system?",
+    "reference_answer": "If answers are fluent but consistently talk about the wrong topics or miss key details that are present in the corpus, the retriever is likely the bottleneck. Other signals include low context recall metrics, repeated use of generic or boilerplate responses, and the model failing even when generation temperature is low. On the other hand, if the retrieved passages are on-topic but the wording in answers is confused or contradictory, then generation behavior may be at fault.",
+    "relevant_paper_ids": ["2309.15217", "2312.10997"]
+  },
+  {
+    "id": "q013",
+    "question": "How does corpus freshness impact the design of a RAG system?",
+    "reference_answer": "When the underlying documents change frequently, it becomes impractical to retrain or fine-tune models for each update. RAG is attractive in this setting because updating the index is much cheaper than retraining weights. Product teams should design ingestion and indexing pipelines that can run incrementally, with clear monitoring around index freshness so they know how up-to-date the system is compared with the source of truth.",
+    "relevant_paper_ids": ["2309.15217"]
+  },
+  {
+    "id": "q014",
+    "question": "What role do domain-specific signals like click logs or ratings play in improving RAG retrieval?",
+    "reference_answer": "Several works show that incorporating domain signals such as click-through data, user ratings, or task labels can significantly improve retrieval and reranking. For product teams, this means treating RAG as a learning system that can be tuned with behavioral data, not just a static semantic search. These signals can be used to train better retrievers, calibrate rerankers, and prioritize content that users find trustworthy.",
+    "relevant_paper_ids": ["2003.08784", "1903.07666"]
+  },
+  {
+    "id": "q015",
+    "question": "Why do some teams still choose pure vector search instead of hybrid retrieval for RAG?",
+    "reference_answer": "Pure vector search is simpler to operate and reason about, especially when teams are already invested in an embedding-based stack. It avoids the extra engineering needed to build, store, and maintain a separate BM25 index and fusion logic. For some domains with clean text and paraphrastic queries, dense retrieval alone provides sufficient recall, so hybrid retrieval only adds complexity without clear gains.",
+    "relevant_paper_ids": ["1906.00300"]
+  },
+  {
+    "id": "q016",
+    "question": "How do chunk overlap and window size affect user-facing answer quality in RAG?",
+    "reference_answer": "Overlapping chunks help ensure that relevant sentences are not split across boundaries in a way that hurts retrieval. However, too much overlap can lead to near-duplicate passages and wasted context window. Research suggests tuning chunk sizes and overlaps so that most questions can be answered from one or two chunks while still having enough redundancy to handle boundary cases. From a PM perspective, this is about tuning for both answer completeness and latency.",
+    "relevant_paper_ids": ["2307.03172"]
+  },
+  {
+    "id": "q017",
+    "question": "In what scenarios is it acceptable for a RAG system to say 'I don’t know'?",
+    "reference_answer": "RAG systems should explicitly say 'I don’t know' when the retriever fails to find relevant evidence or when the context conflicts. Papers argue that this behavior builds user trust and is preferable to confident hallucinations. For PMs, this means aligning metrics and incentives so that graceful failure is treated as a success case when the alternative would be a misleading answer.",
+    "relevant_paper_ids": ["2309.12288"]
+  },
+  {
+    "id": "q018",
+    "question": "How should we think about evaluation sample size for RAG in a PM context?",
+    "reference_answer": "Evaluation sample size should be large enough to cover the main user intents and question types you care about, but small enough that you can still afford qualitative review. Research suggests that even 30–50 well-chosen questions can reveal major issues in retrieval, chunking, and prompting. Over time, teams can expand this golden set as they encounter new failure modes in production.",
+    "relevant_paper_ids": ["2309.15217", "2310.10633"]
+  },
+  {
+    "id": "q019",
+    "question": "What is the impact of using domain-specific vs. general-purpose embeddings for RAG?",
+    "reference_answer": "Domain-specific embeddings, trained or fine-tuned on in-domain text, tend to improve retrieval quality for specialized vocabularies and tasks. However, they come with extra training and maintenance costs. General-purpose models like BGE or other multilingual models are usually strong enough for many RAG use cases. PMs should consider domain complexity and data availability before committing to domain-specific embedding training.",
+    "relevant_paper_ids": ["2112.04426"]
+  },
+  {
+    "id": "q020",
+    "question": "How can we tell whether increasing the number of retrieved documents is still helping our RAG system?",
+    "reference_answer": "As you increase the number of retrieved documents, recall usually increases but precision can drop, and the LLM may get distracted by noise. Monitoring context precision and faithfulness metrics can show when additional documents no longer improve groundedness or answer quality. At that point, it is better to invest in better retrieval and reranking rather than simply pulling more context.",
+    "relevant_paper_ids": ["2309.15217"]
+  },
+  {
+    "id": "q021",
+    "question": "Why do some RAG systems perform worse over time even if the model does not change?",
+    "reference_answer": "Performance can degrade when the underlying corpus drifts but the index is not updated, or when new question types emerge that the original prompt and chunking strategy did not anticipate. Data quality issues, new document formats, and changes in user behavior can all erode retrieval quality. This is why several papers recommend continuous evaluation and periodic index and prompt refreshes.",
+    "relevant_paper_ids": ["2310.10633", "2309.15217"]
+  },
+  {
+    "id": "q022",
+    "question": "What is the role of negative examples in training better RAG retrievers and rerankers?",
+    "reference_answer": "Negative examples, where a passage looks superficially similar but does not actually answer the question, are critical for teaching retrievers and rerankers what 'not relevant' means. Hard negatives from the same corpus help models avoid being fooled by near-miss passages. For product teams, collecting and labeling such negatives from real queries can significantly improve relevance over time.",
+    "relevant_paper_ids": ["1906.00300", "2003.08784"]
+  },
+  {
+    "id": "q023",
+    "question": "How can RAG support explainability for compliance or high-stakes domains?",
+    "reference_answer": "RAG supports explainability by surfacing the exact passages that supported each answer. This traceability is valuable for compliance and audit scenarios, where teams must show where a recommendation came from. Papers emphasize that citation quality and faithfulness are key: it is not enough to show any document; the cited passages must actually ground the claims being made.",
+    "relevant_paper_ids": ["2309.15217", "2309.12288"]
+  },
+  {
+    "id": "q024",
+    "question": "What are some lightweight guardrails that can be added around a RAG system without heavy policy work?",
+    "reference_answer": "Lightweight guardrails include restricting the corpus to vetted documents, using templates that discourage speculation, and adding simple checks for obviously unsafe content. Some teams also add post-processing rules, such as blocking answers that mention certain entities without citations. These steps do not replace full policy work but provide a pragmatic first layer of safety for early pilots.",
+    "relevant_paper_ids": ["2309.12288"]
+  },
+  {
+    "id": "q025",
+    "question": "How do multi-hop questions stress a RAG system differently than single-fact questions?",
+    "reference_answer": "Multi-hop questions require combining evidence from multiple documents or sections, which puts pressure on retrieval, chunking, and the model’s reasoning ability. If chunks are too small or retrieval is not diverse enough, the system may only surface part of the needed evidence. Research suggests that handling multi-hop well often requires richer retrieval strategies, smarter chunking, or explicit reasoning prompts.",
+    "relevant_paper_ids": ["2005.11401", "2307.03172"]
+  },
+  {
+    "id": "q026",
+    "question": "What does it mean for a RAG system to be 'evaluation-driven' in a product context?",
+    "reference_answer": "An evaluation-driven RAG system has clear, agreed metrics that influence go/no-go decisions and ongoing tuning. This means regularly running a golden set of questions, tracking RAG-specific metrics like faithfulness and context recall, and wiring those results into CI or dashboards. For PMs, it shifts discussions from anecdotes to measurable tradeoffs and makes regression detection a standard part of the workflow.",
+    "relevant_paper_ids": ["2309.15217", "2310.10633"]
+  },
+  {
+    "id": "q027",
+    "question": "Why do some teams choose not to index full PDFs and instead focus on specific sections for RAG?",
+    "reference_answer": "Indexing full PDFs can introduce a lot of irrelevant content, such as boilerplate, formulas, or appendices, which can dilute retrieval and confuse the model. Many teams instead prioritize sections like abstracts, introductions, and conclusion-like parts that contain higher-level takeaways. This improves both retrieval precision and user-perceived relevance, especially for PM-style questions that seek summaries and tradeoffs rather than raw details.",
+    "relevant_paper_ids": ["2305.06983"]
+  },
+  {
+    "id": "q028",
+    "question": "How should a PM think about ownership and monitoring for a RAG feature after launch?",
+    "reference_answer": "After launch, a RAG feature needs clear ownership across PM, engineering, and data. Monitoring should include usage, latency, failure modes, and evaluation metrics tied to a golden dataset. Teams should schedule regular reviews of retrieved context and answers to catch new failure patterns early and adjust chunking, retrieval, or prompts before they turn into user-facing issues.",
+    "relevant_paper_ids": ["2310.10633"]
+  },
+  {
+    "id": "q029",
+    "question": "What are the main reasons a RAG system might underperform a simpler FAQ-style bot?",
+    "reference_answer": "If retrieval is poorly tuned or the corpus is noisy, a RAG system can return inconsistent or overly long answers that confuse users. In contrast, a curated FAQ bot with hand-written answers may feel more reliable for a narrow domain. RAG shines when users ask a diverse range of questions over a larger corpus, but it can be overkill and harder to control for small, stable knowledge bases.",
+    "relevant_paper_ids": ["2309.15217"]
+  },
+  {
+    "id": "q030",
+    "question": "How does hybrid retrieval influence context recall compared with pure vector search over RAG papers?",
+    "reference_answer": "Hybrid retrieval generally increases context recall because it recovers relevant papers that dense embeddings alone may miss, especially when questions contain rare terms or specific phrasing used in the papers. For this RAG Research Digest project, we expect hybrid retrieval to outperform pure vector search on a subset of golden questions that depend on exact terminology from the RAG literature. This is one of the key behaviors the evaluation pipeline is designed to measure.",
+    "relevant_paper_ids": ["1911.01616", "2208.03274", "2309.15217"]
+  }
+]
+
